@@ -1,0 +1,32 @@
+[project]
+name = "graph-des-metamodeling"
+version = "0.1.0"
+description = "Discrete event simulation + graph neural network metamodeling"
+requires-python = ">=3.10"
+
+# Core runtime dependencies (pinned to known-good versions)
+dependencies = [
+    "torch>=2.0",
+    "torch-geometric>=2.3",
+    "simpy>=4.0",
+    "pandas>=1.5",
+    "numpy>=1.24",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "ruff>=0.1",
+    "mypy>=1.0",
+]
+
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+# Tell setuptools the importable package is graph_DES_metamodeling,
+# not the subfolders (data/, models/, etc.)
+[tool.setuptools.packages.find]
+where = [".."]          # look one level up from this pyproject.toml
+include = ["graph_DES_metamodeling*"]

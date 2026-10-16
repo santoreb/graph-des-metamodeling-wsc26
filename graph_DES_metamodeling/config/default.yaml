@@ -1,0 +1,133 @@
+# Default configuration for DES GNN metamodeling experiment
+#
+# Step 1 — generate the dataset:
+#   python scripts/generate_dataset.py
+#
+# Step 2 — train the model:
+#   python scripts/run_experiment.py
+
+# ------------------------------------------------------------------
+# Simulation settings
+# ------------------------------------------------------------------
+simulation:
+  warmup: 50
+  runtime: 650
+  # Time-bin width for state recording (minutes of simulation time).
+  # State values are accumulated per bin; the label is the average
+  # across all bins.  Value of 60 matches the original paper (1 bin/hour).
+  stats_summary: 60
+  # Number of independent replications per configuration.
+  # Each replication saves one homo_graph_*.pt file.
+  replications: 5
+  # Base random seed for reproducibility. Each graph is seeded with
+  # (seed + graph_id), so re-running produces identical output while
+  # each replication still differs from the others.
+  # Set to null to disable seeding (fully random each run).
+  seed: 42
+  # Whether to save a per-event simulation trace (CSV) for each graph.
+  # Traces are written to <graph_dir>/traces/trace_NNNNN.csv and record
+  # the timestamp, event name, and queue/resource state at every event.
+  # Useful for debugging and validation, but produces one CSV per graph.
+  save_trace: false
+
+# ------------------------------------------------------------------
+# Experiment parameter grid
+# All combinations of arrival x service x series x capacity x batch
+# are swept to produce the training dataset.
+#
+# Distribution names and parameters match the original paper:
+#   gauss(mean, std)        — use p1=mean, p2=std, p3=-1
+#   expovariate(rate)       — use p1=rate (= 1/mean), p2=-1, p3=-1
+# ------------------------------------------------------------------
+experiment:
+  arrival_configs:
+    # Gaussian inter-arrival times (scenario 1 from paper)
+    - dist: "gauss"
+      params: [5.0,  0.5,  -1]
+    - dist: "gauss"
+      params: [10.0, 1.0,  -1]
+    - dist: "gauss"
+      params: [15.0, 1.5,  -1]
+    # - dist: "gauss"
+    #   params: [20.0, 2.0,  -1]
+    # - dist: "gauss"
+    #   params: [25.0, 2.5,  -1]
+    # - dist: "gauss"
+    #   params: [30.0, 3.0,  -1]
+    # - dist: "gauss"
+    #   params: [35.0, 3.5,  -1]
+
+  service_configs:
+    # Gaussian service times (scenario 1 from paper)
+    - dist: "gauss"
+      params: [6.0,  0.6,  -1]
+    - dist: "gauss"
+      params: [9.0,  0.9,  -1]
+    - dist: "gauss"
+      params: [12.0, 1.2,  -1]
+    # - dist: "gauss"
+    #   params: [15.0, 1.5,  -1]
+    # - dist: "gauss"
+    #   params: [18.0, 1.8,  -1]
+    # - dist: "gauss"
+    #   params: [21.0, 2.1,  -1]
+    # - dist: "gauss"
+    #   params: [24.0, 2.4,  -1]
+    # - dist: "gauss"
+    #   params: [27.0, 2.7,  -1]
+
+  # Number of service stages (inclusive range: min to max)
+  series_min: 2
+  series_max: 2
+
+  resource_capacities: [1, 2]
+  batch_sizes: [1, 2]
+  # List of resource units required per batch to start service.
+  # The original paper used [1] (always 1 resource needed per batch).
+  resources_needed_per_batch: [1]
+  # List of maximum queue capacities.
+  # The original paper used [100000000] (effectively unlimited).
+  queue_capacities: [100000000]
+
+# ------------------------------------------------------------------
+# Model architecture
+# ------------------------------------------------------------------
+model:
+  type: "HomoGNN"
+  hidden_channels: 64
+  dropout: 0.1
+
+# ------------------------------------------------------------------
+# Training
+# ------------------------------------------------------------------
+training:
+  lr: 0.001
+  max_epochs: 5000
+  patience: 10
+  batch_size: 10
+  device: "cpu"
+  checkpoint_dir: "./checkpoints"
+  # Train / validation / test split ratios (test = 1 - train - val)
+  train_ratio: 0.70
+  val_ratio: 0.10
+  # Number of independent training runs per prediction mode and attribute variant.
+  # Matches the original paper (10 runs).
+  runs: 10
+
+# Prediction modes to train: list of "node", "edge", "graph", "all"
+prediction_modes: ["node", "edge", "graph", "all"]
+
+# Attribute variants:
+#   with_attributes    — real node / edge / graph features
+#   without_attributes — all features zeroed (ablation study)
+attribute_variants: ["with_attributes", "without_attributes"]
+
+# ------------------------------------------------------------------
+# Output directories (all generated artifacts live under results/)
+# ------------------------------------------------------------------
+# Saved homo_graph_*.pt graph files
+graph_dir: "graph_DES_metamodeling/results/graphs"
+# Per-event simulation traces (when save_trace is true)
+trace_dir: "graph_DES_metamodeling/results/traces"
+# CSV reports: simulation_log.csv and training_log.csv
+report_dir: "graph_DES_metamodeling/results/reports"
