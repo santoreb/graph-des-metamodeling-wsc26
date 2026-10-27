@@ -1,0 +1,59 @@
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[
+        >=Stealth,
+        line cap=round,
+        line join=round,
+        font=\sffamily,
+        event/.style={
+            circle,
+            draw=black,
+            fill=white,
+            very thick,
+            minimum size=2cm,
+            text=black,
+            font=\bfseries\fontsize{11}{12}\selectfont,
+            align=center
+        },
+        flow/.style={
+            very thick,
+            draw=black,
+            -{Stealth[length=10pt,width=10pt]}
+        }
+    ]
+
+    % Nodes
+    \node[event] (A) at (0,0) {Arrivals};
+    \node[event] (B) at (4,0) {Start\\Service};
+    \node[event] (C) at (4,-3) {End\\Service};
+
+    % Self-loop at Arrivals
+    \draw[flow]
+        (A.145) to[out=120,in=60,looseness=2]
+        node[above=10pt,font=\bfseries\fontsize{11}{12}\selectfont,text=black] {$Ta$}
+        (A.35);
+
+    % Arrivals -> Start Service
+    \draw[flow]
+        (A.east) -- node[above,font=\bfseries\fontsize{11}{12}\selectfont,text=black] {$S>0$} (B.west);
+
+    % Start Service -> End Service
+    \draw[flow]
+        (B.-45) to[out=-45,in=45]
+        node[right=3pt,font=\bfseries\fontsize{11}{12}\selectfont,text=black] {$Ts$}
+        (C.45);
+
+    % End Service -> Start Service
+    \draw[flow]
+        (C.135) to[out=135,in=-135]
+        node[left=3pt,font=\bfseries\fontsize{11}{12}\selectfont,text=black] {$Q>0$}
+        (B.225);
+
+    % State updates / annotations
+    \node[font=\bfseries\fontsize{11}{12}\selectfont] at (0,-1.3) {$Q++$};
+    \node[font=\bfseries\fontsize{11}{12}\selectfont,align=center] at (4.0,1.5) {$Q--$\\$S--$};
+    \node[font=\bfseries\fontsize{11}{12}\selectfont] at (4,-4.3) {$S++$};
+    \end{tikzpicture}
+    \caption{Single queue multiple servers event graph.}
+    \label{fig:Single Queue Multiple Servers Event Graph}
+\end{figure}
