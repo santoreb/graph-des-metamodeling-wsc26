@@ -34,6 +34,7 @@ from dataclasses import asdict
 from graph_DES_metamodeling.data.loaders import SimGraphRow, StateRow
 from graph_DES_metamodeling.data.graph_generation_homo import graph_generation_homo
 from graph_DES_metamodeling.simulation.engine import run_simulation
+from graph_DES_metamodeling.utils_experiment import create_experiment_dir
 
 
 # ------------------------------------------------------------------
@@ -199,18 +200,21 @@ def build_sim_graph(
 # Main generation loop
 # ------------------------------------------------------------------
 
-def generate_dataset(cfg: dict) -> None:
+def generate_dataset(cfg: dict, config_path: str | None = None) -> None:
     """
     Run all experiment configurations defined in ``cfg`` and save
     the resulting graphs (full + dumb ablation) to ``cfg["graph_dir"]``.
 
-    Also writes ``simulation_log.csv`` to ``graph_dir`` so every graph
-    can be traced back to its exact parameters.
+    Creates a timestamped experiment folder under the report directory and
+    writes ``simulation_log.csv`` plus a snapshot of the config there, so
+    every graph can be traced back to its exact parameters.
 
     Parameters
     ----------
     cfg : dict
         Parsed YAML config (see default.yaml for full schema).
+    config_path : str or None
+        Path to the config file, copied into the experiment folder.
     """
     output_dir   = cfg.get("graph_dir", "graph_DES_metamodeling/results/graphs")
     trace_dir    = cfg.get("trace_dir", "graph_DES_metamodeling/results/traces")
@@ -346,12 +350,15 @@ def generate_dataset(cfg: dict) -> None:
                                     f"res_needed={resource_needed} cap={res_cap} batch={batch}"
                                 )
 
-    # Save simulation log
-    log_path = os.path.join(report_dir, "simulation_log.csv")
+    # Create the timestamped experiment folder and save the simulation log
+    # plus a snapshot of the config inside it.
+    exp_dir = create_experiment_dir(report_dir, config_path)
+    log_path = os.path.join(exp_dir, "simulation_log.csv")
     pd.DataFrame(simulation_logs).to_csv(log_path, index=False)
     print(f"\nDone. {graph_id} graphs saved to {output_dir}/")
     if save_trace:
         print(f"Traces saved to {trace_dir}/")
+    print(f"Experiment folder: {exp_dir}/")
     print(f"Simulation log: {log_path}")
 
 
@@ -379,4 +386,4 @@ if __name__ == "__main__":
     if args.report_dir:
         cfg["report_dir"] = args.report_dir
 
-    generate_dataset(cfg)
+    generate_dataset(cfg, config_path=args.config)

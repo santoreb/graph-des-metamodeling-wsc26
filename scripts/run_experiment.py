@@ -21,10 +21,13 @@ import pandas as pd
 from torch.utils.data import random_split
 from torch_geometric.loader import DataLoader
 
+import numpy as np
+
 from graph_DES_metamodeling.data.dataset import HomoGraphDataset, pad_dataset
 from graph_DES_metamodeling.models.gnn_homo import HomoGNN
 from graph_DES_metamodeling.models.normalizer import HomoGraphNormalizer
 from graph_DES_metamodeling.models.training import train_model
+from graph_DES_metamodeling.utils_experiment import get_latest_experiment_dir
 
 
 # ------------------------------------------------------------------
@@ -51,14 +54,15 @@ def run_one(
     mode: str,
     train_cfg: dict,
     checkpoint_dir: str,
+    reported_results: str = "both",
 ) -> list[dict]:
     """
     Build a fresh model, train it, and return test-set metric rows.
 
     When ``mode == "all"`` the model is a single network with three heads
     trained jointly on the summed loss; otherwise only the single requested
-    head is trained.  Metrics are returned on BOTH the normalized and the
-    original (un-normalized) scale, matching the original paper's reporting.
+    head is trained.  Metrics are returned on the scale(s) selected by
+    ``reported_results`` ("normalized", "original", or "both").
 
     Returns a list of metric dicts, one per (prediction type, scale).
     """
@@ -85,6 +89,7 @@ def run_one(
         patience=train_cfg.get("patience", 10),
         checkpoint_dir=checkpoint_dir,
         normalizer=normalizer,
+        reported_results=reported_results,
     )
 
     # "all" mode = single model, multiple heads trained jointly
@@ -154,10 +159,68 @@ def _prepare_loaders(
 
 
 # ------------------------------------------------------------------
+# Summary table
+# ------------------------------------------------------------------
+
+# Human-readable variant names for the summary table
+_VARIANT_LABELS = {
+    "with_attributes": "Added Features GNN",
+    "without_attributes": "No Features GNN",
+}
+
+
+def build_summary(training_logs: list[dict]) -> pd.DataFrame:
+    """
+    Build a summary table of the original-scale, mode="all" results.
+
+    One row per (Metric, Model, Prediction Mode) with the aggregate
+    statistics across runs: Avg, Std Error (std / sqrt(n_runs)), Min, Max.
+
+    Returns an empty DataFrame if no matching rows are present (e.g. when
+    reported_results excluded the original scale or mode "all" was not run).
+    """
+    df = pd.DataFrame(training_logs)
+    if df.empty:
+        return pd.DataFrame()
+
+    # Keep only original-scale rows from the jointly-trained "all" model
+    df = df[(df["original"] == "yes") & (df["mode"] == "all")]
+    if df.empty:
+        return pd.DataFrame()
+
+    metrics = ["mse", "mae", "smape"]
+    metric_labels = {"mse": "MSE", "mae": "MAE", "smape": "SMAPE"}
+    pred_order = ["node", "edge", "graph"]
+    variant_order = ["with_attributes", "without_attributes"]
+
+    rows = []
+    for metric in metrics:
+        for variant in variant_order:
+            for pred in pred_order:
+                subset = df[(df["variant"] == variant) & (df["prediction"] == pred)][metric]
+                if subset.empty:
+                    continue
+                values = subset.to_numpy()
+                n = len(values)
+                std_err = float(values.std(ddof=1) / np.sqrt(n)) if n > 1 else 0.0
+                rows.append({
+                    "Metric":          metric_labels[metric],
+                    "Model":           _VARIANT_LABELS.get(variant, variant),
+                    "Prediction Mode": pred.capitalize(),
+                    "Avg":             float(values.mean()),
+                    "Std Error":       std_err,
+                    "Min":             float(values.min()),
+                    "Max":             float(values.max()),
+                })
+
+    return pd.DataFrame(rows)
+
+
+# ------------------------------------------------------------------
 # Main pipeline
 # ------------------------------------------------------------------
 
-def main(cfg: dict) -> None:
+def main(cfg: dict, config_path: str | None = None) -> None:
     graph_dir   = cfg.get("graph_dir", "graph_DES_metamodeling/results/graphs")
     report_dir  = cfg.get("report_dir", "graph_DES_metamodeling/results/reports")
     train_cfg   = cfg["training"]
@@ -171,6 +234,12 @@ def main(cfg: dict) -> None:
 
     prediction_modes   = cfg.get("prediction_modes", ["node", "edge", "graph", "all"])
     attribute_variants = cfg.get("attribute_variants", ["with_attributes", "without_attributes"])
+    reported_results   = cfg.get("reported_results", "both")
+
+    # Resolve the shared experiment folder up front so trained models are
+    # saved alongside the reports (results/.../experiment_<ts>/models/...).
+    exp_dir = get_latest_experiment_dir(report_dir, config_path)
+    models_root = os.path.join(exp_dir, "models")
 
     training_logs: list[dict] = []
 
@@ -195,10 +264,8 @@ def main(cfg: dict) -> None:
         )
 
         for mode in prediction_modes:
-            checkpoint_dir = os.path.join(
-                train_cfg.get("checkpoint_dir", "./checkpoints"),
-                variant, mode,
-            )
+            # Best-metric checkpoints are written inside the experiment folder
+            checkpoint_dir = os.path.join(models_root, variant, mode)
             os.makedirs(checkpoint_dir, exist_ok=True)
 
             print(f"\n  Mode: {mode}  |  Runs: {runs}")
@@ -216,6 +283,7 @@ def main(cfg: dict) -> None:
                     mode=mode,
                     train_cfg=train_cfg,
                     checkpoint_dir=checkpoint_dir,
+                    reported_results=reported_results,
                 )
                 for row in metric_rows:
                     training_logs.append({
@@ -231,12 +299,26 @@ def main(cfg: dict) -> None:
                     })
 
     # ------------------------------------------------------------------
-    # Save training log
+    # Save training log + summary into the shared experiment folder
+    # (models were already checkpointed into exp_dir/models/ during training)
     # ------------------------------------------------------------------
-    os.makedirs(report_dir, exist_ok=True)
-    log_path = os.path.join(report_dir, "training_log.csv")
+    log_path = os.path.join(exp_dir, "training_log.csv")
     pd.DataFrame(training_logs).to_csv(log_path, index=False)
-    print(f"\nTraining log saved to {log_path}")
+    print(f"\nExperiment folder: {exp_dir}/")
+    print(f"Models saved to {models_root}/")
+    print(f"Training log saved to {log_path}")
+
+    # Summary of original-scale, mode="all" results (avg / std error / min / max)
+    summary = build_summary(training_logs)
+    if not summary.empty:
+        summary_path = os.path.join(exp_dir, "training_summary.csv")
+        summary.to_csv(summary_path, index=False)
+        print(f"Summary saved to {summary_path}")
+    else:
+        print(
+            "No summary written: needs original-scale results for the 'all' "
+            "prediction mode (check reported_results and prediction_modes)."
+        )
 
 
 if __name__ == "__main__":
@@ -259,4 +341,4 @@ if __name__ == "__main__":
     if args.device:
         cfg["training"]["device"] = args.device
 
-    main(cfg)
+    main(cfg, config_path=args.config)

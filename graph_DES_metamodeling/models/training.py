@@ -165,6 +165,7 @@ def train_model(
     patience: int = 10,
     checkpoint_dir: str = "./checkpoints",
     normalizer=None,
+    reported_results: str = "both",
 ) -> dict:
     """
     Full training loop with early stopping and per-mode checkpointing.
@@ -192,8 +193,12 @@ def train_model(
     checkpoint_dir : str
         Directory to write best-model ``.pth`` files.
     normalizer : HomoGraphNormalizer or None
-        If provided, the final test evaluation is reported on BOTH the
-        normalized scale and the original (un-normalized) scale.
+        If provided, the final test evaluation can be reported on the
+        original (un-normalized) scale.
+    reported_results : {"normalized", "original", "both"}
+        Which scale(s) to print and include in the returned dict.
+        "original" and "both" require a normalizer; if none is given they
+        silently fall back to "normalized".
 
     Returns
     -------
@@ -259,22 +264,37 @@ def train_model(
             break
 
     # ------------------------------------------------------------------
-    # Final test evaluation — report BOTH normalized and original scale,
-    # interleaved per prediction type (matches the original paper).
+    # Final test evaluation — report the scale(s) selected by
+    # `reported_results` ("normalized", "original", or "both").
     # ------------------------------------------------------------------
-    norm_results = evaluate(model, test_loader, device, mode)
+    if reported_results not in ("normalized", "original", "both"):
+        raise ValueError(
+            f"Unknown reported_results: {reported_results!r}. "
+            "Choose from 'normalized', 'original', 'both'."
+        )
+
+    want_norm = reported_results in ("normalized", "both")
+    want_orig = reported_results in ("original", "both")
+
+    # Original scale needs a normalizer; fall back to normalized if absent.
+    if want_orig and normalizer is None:
+        want_orig = False
+        want_norm = True
+
+    norm_results = evaluate(model, test_loader, device, mode) if want_norm else None
     orig_results = (
         evaluate_original_scale(model, test_loader, device, mode, normalizer)
-        if normalizer is not None else None
+        if want_orig else None
     )
 
     print("\n=== FINAL TEST RESULTS ===")
     for p in pred_types:
-        n = norm_results[p]
-        print(
-            f"  {p.upper():5s} normalized → "
-            f"MSE: {n['mse']:.4f}  MAE: {n['mae']:.4f}  SMAPE: {n['smape']:.4f}"
-        )
+        if norm_results is not None:
+            n = norm_results[p]
+            print(
+                f"  {p.upper():5s} normalized → "
+                f"MSE: {n['mse']:.4f}  MAE: {n['mae']:.4f}  SMAPE: {n['smape']:.4f}"
+            )
         if orig_results is not None:
             o = orig_results[p]
             print(

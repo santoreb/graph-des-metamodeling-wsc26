@@ -1,22 +1,24 @@
 # Default configuration for DES GNN metamodeling experiment
 #
-# Step 1 — generate the dataset:
+# Step 1 — Generate graph dataset from discrete event simulation runs:
 #   python scripts/generate_dataset.py
 #
-# Step 2 — train the model:
+# Step 2 — Train the model with the generated data:
 #   python scripts/run_experiment.py
 
 # ------------------------------------------------------------------
 # Simulation settings
 # ------------------------------------------------------------------
 simulation:
+  # Warmup represents the initial simulation time during which no statistics are collected.
   warmup: 50
+  # The runtime is the total simulation time, including warmup.
   runtime: 650
-  # Time-bin width for state recording (minutes of simulation time).
-  # State values are accumulated per bin; the label is the average
-  # across all bins.  Value of 60 matches the original paper (1 bin/hour).
+  # Stats_summary is the length of time where state statistics are averaged.
+  # For instance, instead of saving the number of people that were in the queue at a given
+  # time, the number saved is the average during every {stats_summary} time dimension
   stats_summary: 60
-  # Number of independent replications per configuration.
+  # Number of independent replication of the same simulation configuration.
   # Each replication saves one homo_graph_*.pt file.
   replications: 5
   # Base random seed for reproducibility. Each graph is seeded with
@@ -30,63 +32,64 @@ simulation:
   # Useful for debugging and validation, but produces one CSV per graph.
   save_trace: false
 
-# ------------------------------------------------------------------
+# --------------------------------------------------------------------------------
 # Experiment parameter grid
-# All combinations of arrival x service x series x capacity x batch
+# All combinations of arrival x service x series x capacity x batch x replications
 # are swept to produce the training dataset.
-#
-# Distribution names and parameters match the original paper:
-#   gauss(mean, std)        — use p1=mean, p2=std, p3=-1
-#   expovariate(rate)       — use p1=rate (= 1/mean), p2=-1, p3=-1
-# ------------------------------------------------------------------
+# --------------------------------------------------------------------------------
 experiment:
   arrival_configs:
-    # Gaussian inter-arrival times (scenario 1 from paper)
+    # Inter-arrival times.
+    # dist is the statistical distribution name.
+    # params are the parameters for the distribution.
+    # If the distribution has less than 3 parameters, the ones not used are set to -1
+    # Acceptable distributions: "gauss"; "expovariate"; "uniform"; "triangular"; "lognormvariate"; "weibullvariate"
     - dist: "gauss"
       params: [5.0,  0.5,  -1]
     - dist: "gauss"
       params: [10.0, 1.0,  -1]
     - dist: "gauss"
       params: [15.0, 1.5,  -1]
-    # - dist: "gauss"
-    #   params: [20.0, 2.0,  -1]
-    # - dist: "gauss"
-    #   params: [25.0, 2.5,  -1]
-    # - dist: "gauss"
-    #   params: [30.0, 3.0,  -1]
-    # - dist: "gauss"
-    #   params: [35.0, 3.5,  -1]
+    - dist: "gauss"
+      params: [20.0, 2.0,  -1]
+    - dist: "gauss"
+      params: [25.0, 2.5,  -1]
+    - dist: "gauss"
+      params: [30.0, 3.0,  -1]
+    - dist: "gauss"
+      params: [35.0, 3.5,  -1]
 
   service_configs:
-    # Gaussian service times (scenario 1 from paper)
+    # Gaussian service times
+    # Same explanation as above
     - dist: "gauss"
       params: [6.0,  0.6,  -1]
     - dist: "gauss"
       params: [9.0,  0.9,  -1]
     - dist: "gauss"
       params: [12.0, 1.2,  -1]
-    # - dist: "gauss"
-    #   params: [15.0, 1.5,  -1]
-    # - dist: "gauss"
-    #   params: [18.0, 1.8,  -1]
-    # - dist: "gauss"
-    #   params: [21.0, 2.1,  -1]
-    # - dist: "gauss"
-    #   params: [24.0, 2.4,  -1]
-    # - dist: "gauss"
-    #   params: [27.0, 2.7,  -1]
+    - dist: "gauss"
+      params: [15.0, 1.5,  -1]
+    - dist: "gauss"
+      params: [18.0, 1.8,  -1]
+    - dist: "gauss"
+      params: [21.0, 2.1,  -1]
+    - dist: "gauss"
+      params: [24.0, 2.4,  -1]
+    - dist: "gauss"
+      params: [27.0, 2.7,  -1]
 
-  # Number of service stages (inclusive range: min to max)
-  series_min: 2
-  series_max: 2
+  # Number of service steps in series (inclusive range: min to max)
+  series_min: 1
+  series_max: 15
 
+  # Maximum capacity of a resource.
   resource_capacities: [1, 2]
+  # How many entities are processed in a batch
   batch_sizes: [1, 2]
   # List of resource units required per batch to start service.
-  # The original paper used [1] (always 1 resource needed per batch).
   resources_needed_per_batch: [1]
   # List of maximum queue capacities.
-  # The original paper used [100000000] (effectively unlimited).
   queue_capacities: [100000000]
 
 # ------------------------------------------------------------------
@@ -106,20 +109,33 @@ training:
   patience: 10
   batch_size: 10
   device: "cpu"
-  checkpoint_dir: "./checkpoints"
+  # Trained models are saved under the experiment folder:
+  #   <report_dir>/experiment_<timestamp>/models/<variant>/<mode>/
   # Train / validation / test split ratios (test = 1 - train - val)
   train_ratio: 0.70
   val_ratio: 0.10
-  # Number of independent training runs per prediction mode and attribute variant.
-  # Matches the original paper (10 runs).
+  # Number of independent training runs per configuration.
+  # This is used to test the how much variability is observed in the model training.
   runs: 10
 
 # Prediction modes to train: list of "node", "edge", "graph", "all"
-prediction_modes: ["node", "edge", "graph", "all"]
+# If node is selected, the model will be trained only on node losses and will only report node predicted output values.
+# If edge is selected, the model will be trained only on edge losses and will only report edge predicted output values.
+# If graph is selected, the model will be trained only on graph losses and will only report graph predicted output values.
+# If all is selected, the losses from node, edge, and graphs are summed and backpropagated together and the model reports a prediction for node, edge, and graph.
+prediction_modes: ["all"]
+
+# The original data is normalized before used in the GNN training.
+# The error results can be shared on the normalized data, original, or both.
+# Choose only one of the 3 possible options below:
+#   "normalized" — z-scored targets only (normalized)
+#   "original"   — real-unit targets only (inverse-normalized)
+#   "both"       — report both (default)
+reported_results: "original"
 
 # Attribute variants:
 #   with_attributes    — real node / edge / graph features
-#   without_attributes — all features zeroed (ablation study)
+#   without_attributes — all features zeroed
 attribute_variants: ["with_attributes", "without_attributes"]
 
 # ------------------------------------------------------------------
@@ -129,5 +145,5 @@ attribute_variants: ["with_attributes", "without_attributes"]
 graph_dir: "graph_DES_metamodeling/results/graphs"
 # Per-event simulation traces (when save_trace is true)
 trace_dir: "graph_DES_metamodeling/results/traces"
-# CSV reports: simulation_log.csv and training_log.csv
+# CSV reports: yaml file, simulation_log.csv, training_log.csv, final models and training_summary.csv
 report_dir: "graph_DES_metamodeling/results/reports"

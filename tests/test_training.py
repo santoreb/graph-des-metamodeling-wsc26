@@ -112,6 +112,63 @@ def test_train_model_original_none_without_normalizer(tmp_path):
     assert results["original"] is None
 
 
+def test_reported_results_normalized_only(tmp_path):
+    train, val, test, normalizer = _loaders_and_norm()
+    results = train_model(
+        model=_model(),
+        train_loader=train, val_loader=val, test_loader=test,
+        device="cpu", mode="all", lr=1e-3, max_epochs=2, patience=10,
+        checkpoint_dir=str(tmp_path / "ckpt"),
+        normalizer=normalizer,
+        reported_results="normalized",
+    )
+    assert results["normalized"] is not None
+    assert results["original"] is None
+
+
+def test_reported_results_original_only(tmp_path):
+    train, val, test, normalizer = _loaders_and_norm()
+    results = train_model(
+        model=_model(),
+        train_loader=train, val_loader=val, test_loader=test,
+        device="cpu", mode="all", lr=1e-3, max_epochs=2, patience=10,
+        checkpoint_dir=str(tmp_path / "ckpt"),
+        normalizer=normalizer,
+        reported_results="original",
+    )
+    assert results["normalized"] is None
+    assert results["original"] is not None
+
+
+def test_reported_results_invalid_raises(tmp_path):
+    import pytest
+    train, val, test, normalizer = _loaders_and_norm()
+    with pytest.raises(ValueError, match="Unknown reported_results"):
+        train_model(
+            model=_model(),
+            train_loader=train, val_loader=val, test_loader=test,
+            device="cpu", mode="all", lr=1e-3, max_epochs=1, patience=10,
+            checkpoint_dir=str(tmp_path / "ckpt"),
+            normalizer=normalizer,
+            reported_results="bogus",
+        )
+
+
+def test_reported_results_original_falls_back_without_normalizer(tmp_path):
+    """Requesting 'original' with no normalizer falls back to normalized."""
+    train, val, test, _ = _loaders_and_norm()
+    results = train_model(
+        model=_model(),
+        train_loader=train, val_loader=val, test_loader=test,
+        device="cpu", mode="all", lr=1e-3, max_epochs=2, patience=10,
+        checkpoint_dir=str(tmp_path / "ckpt"),
+        normalizer=None,
+        reported_results="original",
+    )
+    assert results["normalized"] is not None
+    assert results["original"] is None
+
+
 def test_train_model_single_mode(tmp_path):
     train, val, test, normalizer = _loaders_and_norm()
     results = train_model(
