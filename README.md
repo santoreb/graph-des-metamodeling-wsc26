@@ -1,5 +1,6 @@
 # graph-des-metamodeling-wsc26
 
+This repository contains the code used to run the experiments shared in the Winter Simulation Conference 2026 paper titled: "GRAPH REPRESENTATION FOR DISCRETE EVENT SIMULATION METAMODELING" which authors are Rebecca Pires dos Santos, Giulia Pedrielli and Yanjie Fu.
 A reproducible framework for training Graph Neural Network (GNN) surrogates of
 Discrete Event Simulations (DES). Queueing-network simulations are represented
 as homogeneous event graphs, and a GNN is trained to predict simulation outputs
@@ -78,12 +79,13 @@ python -m pytest tests/
 ## Citation
 
 Use the citation below when citing the paper.
-
+```
 @inproceedings{PiresdosSantosWSC2026,
-  author    = {Pires dos Santos, Rebecca and Pedrielli, Giulia},
+  author    = {Pires dos Santos, Rebecca and Pedrielli, Giulia and Fu, Yanjie},
   title     = {GRAPH REPRESENTATION FOR DISCRETE EVENT SIMULATION METAMODELING},
   booktitle = {Proceedings of the 2026 Winter Simulation Conference},
   editor    = {Varun Ramamohan and Armin Djanatliev and Mohammad Fakhimi and Caroline Krejci and Clara Ruiz Martin and Bachar S. Onggo and Navonil Mustafee},
   year      = {2026},
   note       = {Accepted for publication. Will be presented in Glasgow, Scotland on December 6-9}
 }
+```
