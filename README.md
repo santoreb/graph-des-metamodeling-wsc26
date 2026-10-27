@@ -6,7 +6,7 @@ This repository contains the code used to run the experiments shared in the Wint
 ## Paper Overview
 The paper uses event graphs as the representation for discrete event simulation. The picture below shows an example of an event graph representing a multiple server queue (G/G/n).
 
-![Multiple Server Queue](images/Multiple_server_Queue.png)
+<img src="images/Multiple_server_Queue.png" alt="Multiple Server Queue" width="50%">
 
 ## Overview
 
