@@ -1,11 +1,12 @@
-# graph-des-metamodeling-wsc26
+# GRAPH REPRESENTATION FOR DISCRETE EVENT SIMULATION METAMODELING
+## Winter Simulation Conference 2026
 
 This repository contains the code used to run the experiments shared in the Winter Simulation Conference 2026 paper titled: "GRAPH REPRESENTATION FOR DISCRETE EVENT SIMULATION METAMODELING" which authors are Rebecca Pires dos Santos, Giulia Pedrielli and Yanjie Fu.
-A reproducible framework for training Graph Neural Network (GNN) surrogates of
-Discrete Event Simulations (DES). Queueing-network simulations are represented
-as homogeneous event graphs, and a GNN is trained to predict simulation outputs
-(state averages, event rates, condition wait times) without re-running the
-simulation.
+
+## Paper Overview
+The paper uses event graphs as the representation for discrete event simulation. The picture below shows an example of an event graph representing a multiple server queue (G/G/n).
+
+\includegraphics{images/multiple_server_queue}
 
 ## Overview
 
