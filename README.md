@@ -176,7 +176,7 @@ The event graph is transformed into a knowledge graph encoded with the following
   </tbody>
 </table>
 
-The experiment ran in the paper as in [Link Text](graph-des-metamodeling-wsc26/config/default.yaml)
+The experiments ran in the paper are detailed in the [default.yaml](graph-des-metamodeling-wsc26/config/default.yaml)
 
 ## Overview
 
