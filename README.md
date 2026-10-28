@@ -1,12 +1,98 @@
 # GRAPH REPRESENTATION FOR DISCRETE EVENT SIMULATION METAMODELING
 ## Winter Simulation Conference 2026
 
-This repository contains the code used to run the experiments shared in the Winter Simulation Conference 2026 paper titled: "GRAPH REPRESENTATION FOR DISCRETE EVENT SIMULATION METAMODELING" which authors are Rebecca Pires dos Santos, Giulia Pedrielli and Yanjie Fu.
+This repository contains the code used to run the experiments shared in the Winter Simulation Conference 2026 paper titled: "GRAPH REPRESENTATION FOR DISCRETE EVENT SIMULATION METAMODELING" which authors are Rebecca Pires dos Santos, Giulia Pedrielli and Yanjie Fu. A link to the paper will be provided once publicaly available. 
 
 ## Paper Overview
 The paper uses event graphs as the representation for discrete event simulation. The picture below shows an example of an event graph representing a multiple server queue (G/G/n).
 
 <img src="images/Multiple_server_Queue.png" alt="Multiple Server Queue" width="50%">
+
+These graphs are comprised of nodes that represent events or state transitions, while edges represent the scheduling or cancellation of another event that will occur after some time delay. The nodes contain state variables as their attributes, which change every time an event occurs. The edges contain time delays and event conditions as their attributes. Time delays can be fixed numbers, but are more commonly represented by statistical distributions. Each variable presented in the picture represents the following:
+
+\begin{itemize}
+	\item The Queue length ($Q$) represents the number of entities in a queue waiting to be served at any given time. Every time an arrival occurs, $Q$ increases by the arrival quantity. In addition, when a service starts, $Q$ decreases by the batch processing quantity. If the value of $Q$ is greater than the batch processing quantity, then a service can start.
+    \item The Server Count ($S$) represents the number of servers available at any given time. Every time a service starts, $S$ is decreased by the number of servers needed to perform the service, and every time a service ends, $S$ is increased by the number of servers that just got freed up. A service can only start if $S$ is greater than the number of servers needed to perform the service.
+    \item The Interarrival time ($Ta$) represents the time between arrivals.
+    \item Service Time ($Ts$) represents the service processing time.
+\end{itemize}
+
+The event graph is encoded with the following parameters
+
+\begin{table}[h!]
+\centering
+\caption{Features and response variables.\label{tab: Features and Responses}}
+\begin{tabular}{|c|c|c|}
+\hline
+& Features ($X$) & Responses ($y$) \\ \hline
+Nodes & States increased/decreased amount & Occurrences/Time ($EO_i$) \\ 
+\hline
+\multirow{2}{*}{Edges} & Processing Time Distribution and Parameters & \multirow{2}{*}{Average time to meet condition/Time ($C_i$)}  \\ \cline{2-2}
+& Minimum value to meet condition &  \\ 
+\hline
+Graph & States Maximum Capacity & Average states values/Time ($SV_i$) \\ 
+\hline
+\multicolumn{3}{|c|}{for $i \in \{1,2,...,n\}$}  \\
+\multicolumn{3}{|c|}{$n$: total simulation hours} \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\caption{Node features for the single queue multiple servers event graph.\label{tab: nodes multiple server example}}
+\begin{tabular}{|c|c|c|}
+\hline
+Node Name & $Q$ ($X1$) & $S$ ($X2$) \\ \hline
+Arrivals & 1 & 0 \\ \hline
+Start Service & -1 & -1 \\ \hline
+End Service & 0 & 1 \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\caption{Edge features for the single queue multiple servers event graph.\label{tab: edges multiple server example}}
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+\multirow{3}{*}{Edge Name} & Distribution & Distribution & Distribution & Minimum & Minimum \\
+& Name & Parameter 1 & Parameter 2 & $Q$ Value & $S$ Value \\
+& ($X1$) & ($X2$) & ($X3$) & ($X4$) & ($X5$) \\ \hline
+Arrival -> Arrivals & Gaussian & $\mu$ & $\sigma$ & 0 & 0 \\ \hline
+Arrival -> Start Service & -1 & -1 & -1 & 0 & 1 \\ \hline
+Start Service -> End Service & Exponential & $\lambda$ & -1 & 0 & 0 \\ \hline
+End Service -> Start Service & -1 & -1 & -1 & 1 & 0 \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\caption{Graph features for the single queue multiple servers event graph.\label{tab: full graph multiple server example}}
+\begin{tabular}{|c|c|c|}
+\hline
+$Q$ Max Capacity ($X1$) & $S$ Max Capacity ($X2$) \\ \hline
+Infinite & 1 \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\caption{Output responses for the single queue multiple servers event graph.\label{tab: output response for full graph multiple server example}}
+\begin{tabular}{|c|c|}
+\hline
+Prediction Head & $y$ \\ \hline
+Nodes & $EO_1$, ... , $EO_n$ \\ \hline
+Edges & $C_1$, ... , $C_n$ \\ \hline
+Graph & $SV_1$, ... , $SV_n$ \\ \hline
+\multicolumn{2}{|c|}{for $i \in \{1,2,...,n\}$}  \\
+\multicolumn{2}{|c|}{$n$: total simulation hours} \\ \hline
+\end{tabular}
+\end{table}
+
+
+| Header 1 | Header 2 | Header 3 |
+| --- | --- | --- |
+| Row 1, Cell 1 | Row 1, Cell 2 | Row 1, Cell 3 |
+| Row 2, Cell 1 | Row 2, Cell 2 | Row 2, Cell 3 |
 
 ## Overview
 
