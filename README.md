@@ -4,6 +4,7 @@
 This repository contains the code used to run the experiments shared in the Winter Simulation Conference 2026 paper titled: "GRAPH REPRESENTATION FOR DISCRETE EVENT SIMULATION METAMODELING" which authors are Rebecca Pires dos Santos, Giulia Pedrielli and Yanjie Fu. A link to the paper will be provided once publicly available after the conference. 
 
 ## Paper Overview
+The goal of the paper is to create a methodology for developing a surrogate model to discrete event simulation. The results show that the proposed methodology reduces computational time during model inference, enables faster analysis, and maintains predictive accuracy for small systems of up to fifteen multiple server queues in series.
 The paper uses event graphs as the representation for discrete event simulation. The picture below shows an example of an event graph representing a multiple server queue (G/G/n).
 
 <img src="images/Multiple_server_Queue.png" alt="Multiple Server Queue" width="25%">
@@ -175,6 +176,7 @@ The event graph is transformed into a knowledge graph encoded with the following
   </tbody>
 </table>
 
+The experiment ran in the paper as in [Link Text](graph-des-metamodeling-wsc26/config/default.yaml)
 
 ## Overview
 
