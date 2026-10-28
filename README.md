@@ -6,7 +6,7 @@ This repository contains the code used to run the experiments shared in the Wint
 ## Paper Overview
 The paper uses event graphs as the representation for discrete event simulation. The picture below shows an example of an event graph representing a multiple server queue (G/G/n).
 
-<img src="images/Multiple_server_Queue.png" alt="Multiple Server Queue" width="30%">
+<img src="images/Multiple_server_Queue.png" alt="Multiple Server Queue" width="25%">
 
 These graphs are comprised of nodes that represent events or state transitions, while edges represent the scheduling or cancellation of another event that will occur after some time delay. The nodes contain state variables as their attributes, which change every time an event occurs. The edges contain time delays and event conditions as their attributes. Time delays can be fixed numbers, but are more commonly represented by statistical distributions. Each variable presented in the picture represents the following:
 
