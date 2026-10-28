@@ -176,7 +176,7 @@ The event graph is transformed into a knowledge graph encoded with the following
   </tbody>
 </table>
 
-The experiments ran in the paper are detailed in the [default.yaml](graph-des-metamodeling-wsc26/config/default.yaml)
+The experiments ran in the paper are detailed in the [default.yaml](graph_DES_metamodeling/config/default.yaml)
 
 ## Code Overview
 
@@ -187,7 +187,12 @@ The pipeline has two stages:
    batch sizes, replications), run each as a SimPy discrete-event simulation,
    and save the resulting graph with its labels.
 2. **Model training** — train a `HomoGNN` (edge-conditioned `NNConv`) to predict
-   three label types and report metrics on both normalized and original scales.
+   the three label types. For each attribute variant (`with_attributes` and the
+   zeroed-feature `without_attributes` ablation) and each prediction mode, the
+   model is trained over multiple independent runs and the test metrics are
+   aggregated across runs. Metrics can be reported on the normalized scale, the
+   original (inverse-normalized) scale, or both — controlled by the
+   `reported_results` option in the config.
 
 ## Installation
 
@@ -215,7 +220,24 @@ All generated artifacts are written under `graph_DES_metamodeling/results/`:
 - `results/graphs/` — saved `homo_graph_*.pt` graphs (plus zeroed-feature
   `homo_graph_dumb_*.pt` ablation variants)
 - `results/traces/` — per-event simulation traces (when `save_trace: true`)
-- `results/reports/` — `simulation_log.csv` and `training_log.csv`
+- `results/reports/` — one timestamped folder per experiment
+
+Each run creates its own experiment folder so results are never overwritten:
+
+```
+results/reports/experiment_<YYYYMMDD_HHMM>/
+  config.yaml            snapshot of the config used for the run
+  simulation_log.csv     one row per generated graph with its parameters
+  training_log.csv       per-run test metrics (variant x mode x run x prediction)
+  training_summary.csv   aggregated metrics (Avg / Std Error / Min / Max) for the
+                         original-scale, "all"-mode results
+  models/
+    <variant>/<mode>/    best-by-MSE/MAE/SMAPE model checkpoints (.pth)
+```
+
+`generate_dataset.py` creates the experiment folder and writes the simulation
+log and config snapshot; `run_experiment.py` writes the training log, summary,
+and trained models into the same folder.
 
 ## Prediction targets
 
@@ -225,20 +247,22 @@ The GNN predicts, for each graph:
 - **node-level** (`y_node`) — event occurrence rates
 - **edge-level** (`y_edge`) — average wait time to satisfy a scheduling condition
 
-Models can be trained on a single target or all three jointly (`mode: all`).
+Each target can be trained on its own (`node`, `edge`, or `graph`) or all three
+jointly (`all`), selected via the `prediction_modes` list in the config.
 
 ## Package layout
 
 ```
 graph_DES_metamodeling/
-  config/        experiment configuration (default.yaml)
-  data/          schema, loaders, graph generation, dataset + padding
-  simulation/    SimPy DES engine and runner
-  models/        HomoGNN, normalizer, training loop
+  config/              experiment configuration (default.yaml)
+  data/                schema, loaders, graph generation, dataset + padding
+  simulation/          SimPy DES engine and runner
+  models/              HomoGNN, normalizer, training loop
+  utils_experiment.py  timestamped experiment-folder helpers
 scripts/
-  generate_dataset.py   build the graph dataset from the config grid
-  run_experiment.py     train and evaluate the GNN
-tests/           pytest suite
+  generate_dataset.py  build the graph dataset from the config grid
+  run_experiment.py    train and evaluate the GNN
+tests/                 pytest suite
 ```
 
 ## Tests
