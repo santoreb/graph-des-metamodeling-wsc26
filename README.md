@@ -178,7 +178,7 @@ The event graph is transformed into a knowledge graph encoded with the following
 
 The experiments ran in the paper are detailed in the [default.yaml](graph-des-metamodeling-wsc26/config/default.yaml)
 
-## Overview
+## Code Overview
 
 The pipeline has two stages:
 
