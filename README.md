@@ -1,7 +1,7 @@
-# GRAPH REPRESENTATION FOR DISCRETE EVENT SIMULATION METAMODELING
+# Graph Representation For Discrete Event Simulation Metamodeling
 ## Winter Simulation Conference 2026
 
-This repository contains the code used to run the experiments shared in the Winter Simulation Conference 2026 paper titled: "GRAPH REPRESENTATION FOR DISCRETE EVENT SIMULATION METAMODELING" which authors are Rebecca Pires dos Santos, Giulia Pedrielli and Yanjie Fu. A link to the paper will be provided once publicaly available. 
+This repository contains the code used to run the experiments shared in the Winter Simulation Conference 2026 paper titled: "GRAPH REPRESENTATION FOR DISCRETE EVENT SIMULATION METAMODELING" which authors are Rebecca Pires dos Santos, Giulia Pedrielli and Yanjie Fu. A link to the paper will be provided once publicly available after the conference. 
 
 ## Paper Overview
 The paper uses event graphs as the representation for discrete event simulation. The picture below shows an example of an event graph representing a multiple server queue (G/G/n).
@@ -58,6 +58,7 @@ The event graph is transformed into a knowledge graph encoded with the following
 </table>
 
 <table>
+  <caption>Node features for the single queue multiple servers event graph.</caption>
   <thead>
     <tr>
       <th>Node Name</th>
@@ -85,6 +86,7 @@ The event graph is transformed into a knowledge graph encoded with the following
 </table>
 
 <table>
+  <caption>Edge features for the single queue multiple servers event graph.</caption>
   <thead>
     <tr>
       <th>Edge Name</th>
@@ -132,6 +134,7 @@ The event graph is transformed into a knowledge graph encoded with the following
 </table>
 
 <table>
+  <caption>Graph features for the single queue multiple servers event graph.</caption>
   <tr>
     <th>Q Max Capacity (X1)</th>
     <th>S Max Capacity (X2)</th>
