@@ -6,7 +6,7 @@ This repository contains the code used to run the experiments shared in the Wint
 ## Paper Overview
 The paper uses event graphs as the representation for discrete event simulation. The picture below shows an example of an event graph representing a multiple server queue (G/G/n).
 
-<img src="images/Multiple_server_Queue.png" alt="Multiple Server Queue" width="50%">
+<img src="images/Multiple_server_Queue.png" alt="Multiple Server Queue" width="40%">
 
 These graphs are comprised of nodes that represent events or state transitions, while edges represent the scheduling or cancellation of another event that will occur after some time delay. The nodes contain state variables as their attributes, which change every time an event occurs. The edges contain time delays and event conditions as their attributes. Time delays can be fixed numbers, but are more commonly represented by statistical distributions. Each variable presented in the picture represents the following:
 
@@ -19,23 +19,43 @@ These graphs are comprised of nodes that represent events or state transitions, 
 
 The event graph is encoded with the following parameters
 
-\begin{table}[h!]
-\centering
-\caption{Features and response variables.\label{tab: Features and Responses}}
-\begin{tabular}{|c|c|c|}
-\hline
-& Features ($X$) & Responses ($y$) \\ \hline
-Nodes & States increased/decreased amount & Occurrences/Time ($EO_i$) \\ 
-\hline
-\multirow{2}{*}{Edges} & Processing Time Distribution and Parameters & \multirow{2}{*}{Average time to meet condition/Time ($C_i$)}  \\ \cline{2-2}
-& Minimum value to meet condition &  \\ 
-\hline
-Graph & States Maximum Capacity & Average states values/Time ($SV_i$) \\ 
-\hline
-\multicolumn{3}{|c|}{for $i \in \{1,2,...,n\}$}  \\
-\multicolumn{3}{|c|}{$n$: total simulation hours} \\ \hline
-\end{tabular}
-\end{table}
+<table>
+  <caption>Features and response variables.</caption>
+  <thead>
+    <tr>
+      <th align="center"></th>
+      <th align="center">Features (<i>X</i>)</th>
+      <th align="center">Responses (<i>y</i>)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center"><b>Nodes</b></td>
+      <td align="center">States increased/decreased amount</td>
+      <td align="center">Occurrences/Time (<i>EO<sub>i</sub></i>)</td>
+    </tr>
+    <tr>
+      <td align="center" rowspan="2"><b>Edges</b></td>
+      <td align="center">Processing Time Distribution and Parameters</td>
+      <td align="center" rowspan="2">Average time to meet condition/Time (<i>C<sub>i</sub></i>)</td>
+    </tr>
+    <tr>
+      <td align="center">Minimum value to meet condition</td>
+    </tr>
+    <tr>
+      <td align="center"><b>Graph</b></td>
+      <td align="center">States Maximum Capacity</td>
+      <td align="center">Average states values/Time (<i>SV<sub>i</sub></i>)</td>
+    </tr>
+    <tr>
+      <td align="center" colspan="3">for <i>i</i> &in; {1,2,...,<i>n</i>}</td>
+    </tr>
+    <tr>
+      <td align="center" colspan="3"><i>n</i>: total simulation hours</td>
+    </tr>
+  </tbody>
+</table>
+
 
 \begin{table}[h!]
 \centering
@@ -74,25 +94,36 @@ Infinite & 1 \\ \hline
 \end{tabular}
 \end{table}
 
-\begin{table}[h!]
-\centering
-\caption{Output responses for the single queue multiple servers event graph.\label{tab: output response for full graph multiple server example}}
-\begin{tabular}{|c|c|}
-\hline
-Prediction Head & $y$ \\ \hline
-Nodes & $EO_1$, ... , $EO_n$ \\ \hline
-Edges & $C_1$, ... , $C_n$ \\ \hline
-Graph & $SV_1$, ... , $SV_n$ \\ \hline
-\multicolumn{2}{|c|}{for $i \in \{1,2,...,n\}$}  \\
-\multicolumn{2}{|c|}{$n$: total simulation hours} \\ \hline
-\end{tabular}
-\end{table}
+<table>
+  <caption>Output responses for the single queue multiple servers event graph.</caption>
+  <thead>
+    <tr>
+      <th align="center">Prediction Head</th>
+      <th align="center"><i>y</i></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center"><b>Nodes</b></td>
+      <td align="center"><i>EO<sub>1</sub></i>, ... , <i>EO<sub>n</sub></i></td>
+    </tr>
+    <tr>
+      <td align="center"><b>Edges</b></td>
+      <td align="center"><i>C<sub>1</sub></i>, ... , <i>C<sub>n</sub></i></td>
+    </tr>
+    <tr>
+      <td align="center"><b>Graph</b></td>
+      <td align="center"><i>SV<sub>1</sub></i>, ... , <i>SV<sub>n</sub></i></td>
+    </tr>
+    <tr>
+      <td align="center" colspan="2">for <i>i</i> &in; {1,2,...,<i>n</i>}</td>
+    </tr>
+    <tr>
+      <td align="center" colspan="2"><i>n</i>: total simulation hours</td>
+    </tr>
+  </tbody>
+</table>
 
-
-| Header 1 | Header 2 | Header 3 |
-| --- | --- | --- |
-| Row 1, Cell 1 | Row 1, Cell 2 | Row 1, Cell 3 |
-| Row 2, Cell 1 | Row 2, Cell 2 | Row 2, Cell 3 |
 
 ## Overview
 
